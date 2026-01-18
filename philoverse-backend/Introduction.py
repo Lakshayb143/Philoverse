@@ -66,7 +66,7 @@
 # def should_summarize_conversation(state : PhilosopherState) -> Literal["summarize_conversation_node","__end__"]:
 #     messages = state["messages"]
 
-#     if len(messages) > setings.TOTAL_MESSAGES_AFTER_SUMMARY:
+#     if len(messages) > settings.TOTAL_MESSAGES_AFTER_SUMMARY:
 #         return "summarize_conversation_node"
 #     return END
 

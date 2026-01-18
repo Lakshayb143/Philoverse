@@ -12,6 +12,8 @@ class PhilosopherState(MessagesState):
         philosopher_perspective (str): The perspective of the philosopher about AI.
         philosopher_style (str): The style of the philosopher.
         summary (str): A summary of the conversation. This is used to reduce the token usage of the model.
+
+        The philosopher's name, perspective, and style, which will be statically injected when we define the graph. Then, we also have the context attribute, which will be populated dynamically by the retriever tool using the agentic RAG pattern.
     """
 
     philosopher_context :str

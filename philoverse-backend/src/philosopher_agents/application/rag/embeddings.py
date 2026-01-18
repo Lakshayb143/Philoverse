@@ -4,8 +4,7 @@ EmbeddingsModel = HuggingFaceEmbeddings
 
 def get_embedding_model(model_id :str, device :str = "cpu") -> EmbeddingsModel:
     """
-    Create a instance of a HuggingFace embedding model
-
+    Gets a HuggingFace embedding model instance.
 
     Returns:
         EmbeddingModel : A configured HuggingFace embeddings model instance

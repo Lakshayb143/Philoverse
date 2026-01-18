@@ -16,7 +16,7 @@ def get_extraction_generator(
     Extract documents for a list of philosophers using generators.
 
     Args:
-        philosophers: A list of PhilosopherExtract objects containing philosopher information.
+        philosophers: A list of PhilosopherData objects containing philosopher information.
 
     Yields:
         tuple[Philosopher, list[Document]]: A tuple containing the philosopher object and a list of
@@ -56,7 +56,124 @@ def extract(philosopher : Philosopher, urls : list[str]) -> list[Document]:
 
     docs = []
 
-
+    docs.extend(extract_wikipedia(philosopher))
+    docs.extend(extract_stanford_encyclopedia_of_philosophers(philosopher, urls))
 
     return docs
 
+
+def extract_wikipedia(philosopher :Philosopher) -> List[Document]:
+    """
+    Extracts documents for a single philosopher from Wikipedia
+
+    Args:
+        philosopher: Philosopher object containing philosopher information.
+
+    Returns:
+        list[Document]: List of documents extracted for the philosopher.
+    """
+
+    loader = WikipediaLoader(
+        query = philosopher.name,
+        lang="en",
+        load_max_docs=2,
+        doc_content_chars_max=1000000,
+    )
+
+    docs = loader.load()
+
+    for doc in docs:
+        doc.metadata["philosopher_id"] = philosopher.id
+        doc.metadata["philosopher_name"] = philosopher.name
+
+    return docs 
+
+
+
+def extract_stanford_encyclopedia_of_philosophers(philosopher :Philosopher, urls : list[str]) -> List[Document]:
+    """
+    Extracts documents for a single philosopher from the Stanford Encyclopedia of Philosophy
+
+    Args:
+        philosopher: Philosopher object containing philosopher information.
+        urls: List of URLs to extract content from.
+
+    Returns:
+        list[Document]: List of documents extracted for the philosopher.
+    """
+
+    def extract_paragraphs_and_header(soup) -> str:
+        # List of class/id names specific to the Stanford Encyclopedia of Philosophy that we want to exclude.
+        excluded_sections = [
+            "bibliography",
+            "academic-tools",
+            "other-internet-resources",
+            "related-entries",
+            "acknowledgments",
+            "article-copyright",
+            "article-banner",
+            "footer",
+        ]
+
+        for section_name in excluded_sections:
+            for section in soup.find_all(id=section_name):
+                section.decompose()
+
+            for section in soup.find_all(class_=section_name):
+                section.decompose()
+            
+            for section in soup.find_all(
+                lambda tag : tag.has_attr("id") and section_name in tag["id"].lower()
+            ):
+                section.decompose()
+
+            for section in soup.find_all(
+                lambda tag: tag.has_attr("class")
+                and any(section_name in cls.lower() for cls in tag["class"])
+            ):
+                section.decompose()
+            
+            # Extracting remaining paragraphs and headers
+            content = []
+            for element in soup.find_all(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']):
+                if element.name.startswith('h'):
+                    content.append(f"\n{element.get_text(strip=True)}\n")
+                else:
+                    content.append(element.get_text(strip=True))
+            
+            return "\n".join(content)
+    
+
+    if len(urls) == 0:
+        return []
+
+    loader = WebBaseLoader(show_progress=False)
+    soups = loader.scrape_all(urls)
+
+    documents = []
+    for url, soup in zip(urls, soups):
+        text = extract_paragraphs_and_header(soup)
+        metadata = {
+            "source" : url,
+            "philosopher_id" : philosopher.id,
+            "philosopher_name" : philosopher.name,
+        } 
+
+        if title := soup.find("title"):
+            metadata["title"] = title.get_text(strip=True)
+        
+        documents.append(Document(page_content=text, metadata=metadata))
+    
+    return documents
+
+
+if __name__ == "__main__":
+    aristotle = PhilosopherFactory().get_philosopher("aristotle")
+    docs = extract_stanford_encyclopedia_of_philosophy(
+        aristotle,
+        [
+            "https://plato.stanford.edu/entries/aristotle/",
+            "https://plato.stanford.edu/entries/aristotle/",
+        ],
+    )
+    print(docs)
