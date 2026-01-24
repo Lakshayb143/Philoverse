@@ -16,13 +16,11 @@ class Settings(BaseSettings):
 
 
     """OPENAI Configuration"""
-    OPENAI_API_KEY :str
+    # OPENAI_API_KEY :str
 
     """MONGODB Configuration"""
     MONGO_URI :str = Field(
-        default = "mongodb+srv://lakshaybhatia46:8368487055lb@lb.piudsf0.mongodb.net/?retryWrites=true&w=majority&appName=lb",
         description="Connection URI with MongoDB Atlas"
-
     )
 
     MONGO_DB_NAME :str = "philoverse"
@@ -52,7 +50,7 @@ class Settings(BaseSettings):
     """RAG Configuration"""
     
     
-    RAG_DEVICE :str = "cpu"
+    RAG_DEVICE :str = "cuda"
     RAG_CHUNK_SIZE :int = 256
     RAG_TEXT_EMBEDDING_MODEL_ID :str = "sentence-transformers/all-MiniLM-L6-v2"
     RAG_TOP_K :int = 5

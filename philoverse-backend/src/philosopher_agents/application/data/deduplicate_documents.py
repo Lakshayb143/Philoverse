@@ -2,6 +2,7 @@ import re
 from typing import List, Tuple
 
 from philosopher_agents.config import settings
+from langchain_core.documents import Document
 
 from loguru import logger
 
@@ -69,22 +70,22 @@ def find_duplicates(documents : List[Document], threshold :float = 0.7, number_o
         return []
 
 
-    minihashes = []
+    minhashes = []
 
     for doc in documents:
-        minihash = Minihash(num_perm=number_of_permutations)
+        minhash = MinHash(num_perm=number_of_permutations)
 
         text = doc.page_content.lower()
         words = re.findall(r"\w+", text)
 
         for i in range(len(words) - 3):
             shingle = " ".join(words[i:i + 3])
-            minihash.update(shingle.encode("utf-8"))
+            minhash.update(shingle.encode("utf-8"))
         
-        minihashes.append(minihash)
+        minhashes.append(minhash)
     
     # Find similar document pairs using LSH (Locality Sensitive Hashing)
-    lsh = MinHashLSH(threshold=threshold, num_perm=num_perm)
+    lsh = MinHashLSH(threshold=threshold, num_perm=number_of_permutations)
 
     # Add documents to LSH index
     for i, minhash in enumerate(minhashes):
@@ -93,17 +94,17 @@ def find_duplicates(documents : List[Document], threshold :float = 0.7, number_o
     
     duplicates = []
 
-    for i, minihash in enumerate(minihashes):
+    for i, minihash in enumerate(minhashes):
         similar_docs = lsh.query(minihash)
 
         similar_docs = [j for j in similar_docs if j != i]
 
         for j in similar_docs:
-            similarity = minihashes[i].jaccard(minihashes[j])
+            similarity = minhashes[i].jaccard(minhashes[j])
 
             if similarity >= threshold:
-                pair = tuple(sorted[i,j])
-                duplicate_info(*pair,similarity)
+                pair = tuple(sorted((i,j)))
+                duplicate_info = (*pair,similarity)
                 if duplicate_info not in duplicates:
                     duplicates.append(duplicate_info)
 

@@ -3,6 +3,12 @@
 # from typing import Literal
 
 # import asyncio
+import sentence_transformers
+
+print(sentence_transformers.__version__)
+
+
+
 
 # class PhilosopherState(MessagesState):
 #     summary :str

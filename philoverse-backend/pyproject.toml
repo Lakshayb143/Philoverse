@@ -23,6 +23,9 @@ dependencies = [
     "ipykernel>=6.29.5",
     "pydantic>=2.10.6",
     "datasketch>=1.6.5",
+    "sentence-transformers>=2.6.0",
+    "transformers>=4.41.0",
+    "tokenizers>=0.22.0,<0.24.0",
 ]
 
 

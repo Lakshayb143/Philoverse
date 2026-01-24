@@ -1,6 +1,6 @@
 from bson import ObjectId
-from pydanctic import BaseModel
-from loguru import loguru
+from pydantic import BaseModel
+from loguru import logger
 from pymongo import MongoClient, errors
 
 from typing import TypeVar, Generic, Type

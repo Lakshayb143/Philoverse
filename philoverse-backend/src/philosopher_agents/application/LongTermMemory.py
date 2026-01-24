@@ -2,7 +2,7 @@ from langchain_core.documents import Document
 from loguru import logger
 
 from philosopher_agents.application.rag.retrievers import Retriever, get_retriever
-from philosopher_agents.application.rag.splitters import get_splitter
+from philosopher_agents.application.rag.splitters import Splitter, get_splitter
 from philosopher_agents.domain.philosopher import PhilosopherData
 
 from philosopher_agents.application.data import deduplicate_documents, get_extraction_generator
@@ -14,7 +14,7 @@ from philosopher_agents.config import settings
 
 class LongTermMemoryCreator:
     def __init__(self, retriever: Retriever, splitter :Splitter) -> None:
-        self.retriver = retriever
+        self.retriever = retriever
         self.splitter = splitter
 
     @classmethod
@@ -37,7 +37,7 @@ class LongTermMemoryCreator:
             
         # First clear the long term memory collection to avoid duplicates.
         with MongoClientWrapper(
-            model=Document, collection_name=settings.MONGO_LONG_TERM_MEMORY_COLLECTION
+            model=Document, collection_name=settings.MONGO_LONG_TERM_COLLECTION
         ) as client:
             client.clear_collection()
 
@@ -53,14 +53,14 @@ class LongTermMemoryCreator:
     
     def __create_index(self) -> None:
         with MongoClientWrapper(
-            model=Document, collection_name=settings.MONGO_LONG_TERM_MEMORY_COLLECTION
+            model=Document, collection_name=settings.MONGO_LONG_TERM_COLLECTION
         ) as client:
             self.index = MongoIndex(
                 retriever=self.retriever,
                 mongodb_client=client,
             )
             self.index.create(
-                is_hybrid=True, embedding_dim=settings.RAG_TEXT_EMBEDDING_MODEL_DIM
+                is_hybrid=True, embedding_dim=settings.RAG_TEXT_EMBEDDING_MODEL_DIMENSIONS
             )
     
 

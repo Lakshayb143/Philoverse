@@ -1,6 +1,6 @@
 from .evaluation import EvaluationDataset, EvaluationDatasetSample
 from .exceptions import PhilosopherPerspectiveNotFound, PhilosopherStyleNotFound
-from .philosopher import Philosopher, PhilosopherExtract
+from .philosopher import Philosopher, PhilosopherData
 from .philosopher_factory import PhilosopherFactory
 from .prompts import Prompt
 
@@ -9,8 +9,8 @@ __all__ = [
     "EvaluationDataset",
     "EvaluationDatasetSample",
     "PhilosopherFactory",
-    "Philosopher",
+    "PhilosopherData",
     "PhilosopherPerspectiveNotFound",
     "PhilosopherStyleNotFound",
-    "PhilosopherExtract",
+    "Philosopher",
 ]

@@ -51,7 +51,7 @@ def get_hybrid_search_retriever(embedding_model :HuggingFaceEmbeddings, k :int) 
     )
 
     retriever = MongoDBAtlasHybridSearchRetriever(
-        vector_store= vector_store,
+        vectorstore= vector_store,
         search_index_name = "hybrid_search_index",
         top_k = k,
         vector_penalty = 50,

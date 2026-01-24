@@ -2,7 +2,9 @@ from langchain_community.document_loaders import WebBaseLoader, WikipediaLoader
 from langchain_core.documents import Document
 
 from tqdm import tqdm
-from typing import Generator
+from typing import Generator, List
+
+from langchain_core.documents import Document
 
 from philosopher_agents.domain.philosopher import Philosopher, PhilosopherData
 from philosopher_agents.domain.philosopher_factory import PhilosopherFactory
@@ -10,7 +12,7 @@ from philosopher_agents.domain.philosopher_factory import PhilosopherFactory
 
 def get_extraction_generator(
         philosophers : list[PhilosopherData],
-) -> Generator[tuple[Philosopher, list[Document]], None]:
+) -> Generator[tuple[Philosopher, list[Document]], None, None]:
     
     """
     Extract documents for a list of philosophers using generators.
