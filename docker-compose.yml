@@ -1,0 +1,36 @@
+services:
+  backend:
+    container_name: philoverse-backend
+    build:
+      context: ./philoverse-backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./philoverse-backend/.env
+    networks:
+      - philoverse-network
+
+  frontend:
+    container_name: philoverse-frontend
+    build:
+      context: ./philoverse-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./philoverse-frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - philoverse-network
+
+volumes:
+  data:
+  config:
+
+
+networks:
+  philoverse-network:
+    name: philoverse-network

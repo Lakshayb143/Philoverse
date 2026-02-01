@@ -2,20 +2,19 @@ FROM node:18-alpine
 
 WORKDIR /app
 
-# Copy package files
+# Copy dependency files first (better caching)
 COPY package*.json ./
 
-# Install dependencies
+# Install ALL deps (devDependencies included)
 RUN npm install
 
-# Copy project files
+# Copy the rest of the project
 COPY . .
 
-# Build the application
-RUN npm run build
+# Build using Docker-safe script
+RUN npm run build-nolog
 
-# Expose port 8080 (matches webpack dev server port)
 EXPOSE 8080
 
-# Start the development server
-CMD ["npm", "run", "dev"]
+# Run dev server (or replace with prod server later)
+CMD ["npm", "run", "dev-nolog"]
