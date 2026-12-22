@@ -26,6 +26,12 @@
 
 ---
 
+## Credits
+
+I built this while learning from the [PhiloAgents course](https://github.com/neural-maze/philoagents-course) by The Neural Maze and Decoding ML. The frontend is taken from the course. I wrote the backend myself while following along.
+
+---
+
 ## 🧠 Core Features
 
 - **Agentic Simulation Engine**  
